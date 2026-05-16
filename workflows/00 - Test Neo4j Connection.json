@@ -1,0 +1,67 @@
+{
+  "name": "00 - Test Neo4j Connection",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "e76f2b12-a729-411a-bf1e-b34df04f5226",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statement\": \"RETURN 'n8n conectado con Neo4j' AS mensaje, datetime() AS fecha\",\n  \"parameters\": {}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        96,
+        -16
+      ],
+      "id": "3933354c-871a-4cb4-90be-3f54e525ad93",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "gNg53qlmzEq7wSc5",
+          "name": "Neo4j"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "927331e2-dd6b-4ac4-922f-0d13eb2b745e",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "kuyQoCHg9Gl6bZmH",
+  "tags": []
+}

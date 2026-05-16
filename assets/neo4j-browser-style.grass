@@ -1,0 +1,33 @@
+node.Device {
+  color: #3498db;
+  border-color: #1f6fb2;
+  text-color-internal: #ffffff;
+  caption: "{display}";
+  size: 50px;
+  font-size: 5px;
+}
+
+node.Service {
+  color: #3498db;
+  border-color: #1f6fb2;
+  text-color-internal: #ffffff;
+  caption: "{display}";
+  size: 60px;
+  font-size: 5px;
+}
+
+relationship.CONSUMES {
+  color: #bfbfbf;
+  text-color-external: #dddddd;
+  caption: "{display}";
+  width: 2px;
+  font-size: 15px;
+}
+
+relationship.OFFERS {
+  color: #bfbfbf;
+  text-color-external: #dddddd;
+  caption: "{display}";
+  width: 2px;
+  font-size: 15px;
+}
