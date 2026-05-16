@@ -1,0 +1,91 @@
+{
+  "name": "01 - Insert Test Netflow Relation",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -208,
+        -64
+      ],
+      "id": "9e65fb69-717c-4be5-938a-3580fec4eada",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"statement\": \"WITH $srcIp AS srcIp, $dstIp AS dstIp, toLower(toString($proto)) AS proto, toInteger($dstPort) AS port, coalesce(toInteger($bytes), 0) AS bytes, coalesce($label, 'unknown') AS label WITH srcIp, dstIp, proto, port, bytes, label, dstIp + ':' + toString(port) + '/' + proto AS serviceId MERGE (src:Device {ip: srcIp}) ON CREATE SET src.firstSeen = datetime(), src.notified = false SET src.lastSeen = datetime(), src.display = 'Device IP: ' + srcIp MERGE (dst:Device {ip: dstIp}) ON CREATE SET dst.firstSeen = datetime(), dst.notified = false SET dst.lastSeen = datetime(), dst.display = 'Device IP: ' + dstIp MERGE (svc:Service {id: serviceId}) ON CREATE SET svc.ip = dstIp, svc.port = port, svc.proto = proto, svc.firstSeen = datetime(), svc.notified = false SET svc.lastSeen = datetime(), svc.display = 'Service ' + serviceId MERGE (dst)-[offers:OFFERS]->(svc) SET offers.display = 'OFRECE' MERGE (src)-[r:CONSUMES]->(svc) ON CREATE SET r.id = srcIp + '->' + serviceId, r.firstSeen = datetime(), r.notified = false, r.totalBytes = 0, r.flows = 0 SET r.lastSeen = datetime(), r.totalBytes = coalesce(r.totalBytes, 0) + bytes, r.flows = coalesce(r.flows, 0) + 1, r.label = label, r.display = 'CONSUME ' + toString(coalesce(r.totalBytes, 0)) + ' bytes' RETURN srcIp AS cliente, dstIp AS servidor, serviceId AS servicio, r.flows AS flows, r.totalBytes AS totalBytes\",\n  \"parameters\": {\n    \"srcIp\": $json.src_ip,\n    \"dstIp\": $json.dst_ip,\n    \"dstPort\": $json.dst_port,\n    \"proto\": $json.proto,\n    \"bytes\": $json.bytes,\n    \"label\": $json.label\n  }\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        -64
+      ],
+      "id": "1cc90292-8b58-4ef4-b13a-f2ca465a7509",
+      "name": "Insert Relation in Neo4j",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "gNg53qlmzEq7wSc5",
+          "name": "Neo4j"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      src_ip: '192.168.1.50',\n      dst_ip: '192.168.1.80',\n      dst_port: 53,\n      proto: 'udp',\n      bytes: 420,\n      label: 'test'\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -64
+      ],
+      "id": "c46c7d9a-e743-4fe3-95b6-bce4654c0080",
+      "name": "Generate Test NetFlow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Generate Test NetFlow",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Test NetFlow": {
+      "main": [
+        [
+          {
+            "node": "Insert Relation in Neo4j",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "dedfe708-ae5c-41fb-b222-d3a26abcffa1",
+  "meta": {
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "QmCgOI11YHD5lNPC",
+  "tags": []
+}
