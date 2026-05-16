@@ -1,0 +1,45 @@
+﻿services:
+  neo4j:
+    image: docker.io/library/neo4j:5-community
+    container_name: TFG-neo4j
+    restart: unless-stopped
+    networks:
+      TFG-net:
+        aliases:
+          - neo4j
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD}"
+    volumes:
+      - ./volumes/neo4j/data:/data
+      - ./volumes/neo4j/logs:/logs
+      - ./volumes/neo4j/import:/var/lib/neo4j/import
+      - ./volumes/neo4j/plugins:/plugins
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: TFG-n8n
+    restart: unless-stopped
+    networks:
+      - TFG-net
+    ports:
+      - "5678:5678"
+    env_file:
+      - .env
+    environment:
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "false"
+      N8N_SECURE_COOKIE: "false"
+      NEO4J_URL: "http://neo4j:7474/db/neo4j/query/v2"
+      NEO4J_USER: "neo4j"
+      NEO4J_PASSWORD: "${NEO4J_PASSWORD}"
+    volumes:
+      - ./volumes/n8n:/home/node/.n8n
+      - ./data:/data
+    depends_on:
+      - neo4j
+
+networks:
+  TFG-net:
+    name: TFG-net

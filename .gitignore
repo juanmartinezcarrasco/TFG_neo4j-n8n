@@ -1,0 +1,14 @@
+﻿.env
+volumes/
+data/raw/
+data/extracted/
+data/incoming/
+data/processed/
+*.zip
+*.tar
+*.tar.gz
+*.7z
+__pycache__/
+.vscode/
+.DS_Store
+Thumbs.db
