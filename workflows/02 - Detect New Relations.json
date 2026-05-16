@@ -1,0 +1,231 @@
+{
+  "name": "02 - Detect New Relations",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -48
+      ],
+      "id": "fca81de1-1d3f-4fb3-a0e2-baee1a00b7c1",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"statement\": \"CALL { MATCH (d:Device) WHERE coalesce(d.notified, false) = false RETURN collect(DISTINCT d.ip) AS newDevices } CALL { MATCH (s:Service) WHERE coalesce(s.notified, false) = false RETURN collect(DISTINCT {id: s.id, ip: s.ip, port: s.port, proto: s.proto}) AS newServices } CALL { MATCH (src:Device)-[r:CONSUMES]->(svc:Service) WHERE coalesce(r.notified, false) = false RETURN collect(DISTINCT {id: r.id, client: src.ip, server: svc.ip, service: svc.id, port: svc.port, proto: svc.proto, flows: r.flows, totalBytes: r.totalBytes}) AS newRelations } RETURN newDevices, newServices, newRelations\",\n  \"parameters\": {}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        48,
+        -48
+      ],
+      "id": "99e0d8dc-ee1b-4259-a651-884e1486197b",
+      "name": "Detect New Elements",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "gNg53qlmzEq7wSc5",
+          "name": "Neo4j"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const response = $input.first().json;\n\nif (response.errors && response.errors.length > 0) {\n  throw new Error(JSON.stringify(response.errors, null, 2));\n}\n\nconst fields = response.data?.fields ?? [];\nconst values = response.data?.values?.[0] ?? [];\n\nconst row = {};\nfor (let i = 0; i < fields.length; i++) {\n  row[fields[i]] = values[i];\n}\n\nconst newDevices = row.newDevices ?? [];\nconst newServices = row.newServices ?? [];\nconst newRelations = row.newRelations ?? [];\n\nreturn [\n  {\n    json: {\n      newDevices,\n      newServices,\n      newRelations,\n      counts: {\n        devices: newDevices.length,\n        services: newServices.length,\n        relations: newRelations.length,\n      },\n      hasNews:\n        newDevices.length > 0 ||\n        newServices.length > 0 ||\n        newRelations.length > 0,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        256,
+        -48
+      ],
+      "id": "c85d2f6f-1ed9-4b01-a0a0-5341d4b78773",
+      "name": "Format Detection Result"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n{\n  \"statement\": \"WITH $deviceIps AS deviceIps, $serviceIds AS serviceIds, $relationIds AS relationIds CALL (deviceIps) { MATCH (d:Device) WHERE d.ip IN deviceIps SET d.notified = true, d.notifiedAt = datetime() RETURN count(d) AS devicesMarked } CALL (serviceIds) { MATCH (s:Service) WHERE s.id IN serviceIds SET s.notified = true, s.notifiedAt = datetime() RETURN count(s) AS servicesMarked } CALL (relationIds) { MATCH ()-[r:CONSUMES]->() WHERE r.id IN relationIds SET r.notified = true, r.notifiedAt = datetime() RETURN count(r) AS relationsMarked } RETURN devicesMarked, servicesMarked, relationsMarked\",\n  \"parameters\": {\n    \"deviceIps\": $json.newDevices ?? [],\n    \"serviceIds\": ($json.newServices ?? []).map(s => s.id),\n    \"relationIds\": ($json.newRelations ?? []).map(r => r.id)\n  }\n}\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1120,
+        -192
+      ],
+      "id": "2352aadb-637b-4d9e-8b6b-1120b2300bb5",
+      "name": "Mark Elements As Notified",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "gNg53qlmzEq7wSc5",
+          "name": "Neo4j"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json;\n\nconst newDevices = data.newDevices ?? [];\nconst newServices = data.newServices ?? [];\nconst newRelations = data.newRelations ?? [];\n\nconst lines = [];\n\nlines.push('Nuevas relaciones detectadas en NetFlow');\nlines.push('');\nlines.push(`Resumen:`);\nlines.push(`- Nuevos activos: ${newDevices.length}`);\nlines.push(`- Nuevos servicios: ${newServices.length}`);\nlines.push(`- Nuevas relaciones: ${newRelations.length}`);\nlines.push('');\n\nif (newDevices.length > 0) {\n  lines.push('Nuevos activos:');\n  for (const ip of newDevices) {\n    lines.push(`- ${ip}`);\n  }\n  lines.push('');\n}\n\nif (newServices.length > 0) {\n  lines.push('Nuevos servicios:');\n  for (const service of newServices) {\n    lines.push(`- ${service.id}`);\n  }\n  lines.push('');\n}\n\nif (newRelations.length > 0) {\n  lines.push('Nuevas relaciones:');\n  for (const rel of newRelations) {\n    lines.push(`- ${rel.client} -> ${rel.service}`);\n  }\n  lines.push('');\n}\n\nreturn [\n  {\n    json: {\n      ...data,\n      notificationTitle: 'Nuevas relaciones detectadas',\n      notificationMessage: lines.join('\\n'),\n    },\n  },\n];;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -48
+      ],
+      "id": "404aca16-27dd-45d0-ab2c-8ffbaddb59c1",
+      "name": "Build Notification Message"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "30fe0aaa-382d-44fd-839a-479104852aeb",
+              "leftValue": "={{ $json.hasNews }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        656,
+        -48
+      ],
+      "id": "3ea362ea-16df-4d95-a772-3357bdc6c1a2",
+      "name": "Has News?"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.notificationMessage }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -192
+      ],
+      "id": "21c44752-fb5b-4ccd-b3e8-44455af817a7",
+      "name": "Send Discord Notification",
+      "webhookId": "d4cb2b03-36bd-4392-97ca-6f1cb40add94",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "2IT4LgFD0FgajLcc",
+          "name": "Discord"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Detect New Elements",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect New Elements": {
+      "main": [
+        [
+          {
+            "node": "Format Detection Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Detection Result": {
+      "main": [
+        [
+          {
+            "node": "Build Notification Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Notification Message": {
+      "main": [
+        [
+          {
+            "node": "Has News?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has News?": {
+      "main": [
+        [
+          {
+            "node": "Send Discord Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Discord Notification": {
+      "main": [
+        [
+          {
+            "node": "Mark Elements As Notified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "7791e5c6-a6a1-4362-8cf6-2f1bb48ef438",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "11e2d05340018261198842b82d7837bb5b9a52c3dfc1ebf8a2b1c4b4065dce39"
+  },
+  "id": "2mbWlw5YKV4cVrej",
+  "tags": []
+}
