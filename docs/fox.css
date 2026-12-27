@@ -1,0 +1,41 @@
+* { box-sizing: border-box }
+body {
+  margin: 0 auto; max-width: 990px; padding: 0 5% 3rem; background: #fbfaf7; color: #242323;
+  font: 16px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+header, .toolbar, summary, .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+header { padding: 1.4rem 0; font-size: .88rem; font-weight: 600; border-bottom: 1px solid #ccc6bc }
+header span:last-child { text-align: right }
+.label, #total { color: #812941; font-weight: 650; font-size: .9rem }
+.label { letter-spacing: .06em; margin: 2rem 0 .6rem }
+h1, h2 { font-family: Georgia, serif; text-wrap: balance; margin: 0; line-height: 1.13 }
+h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); max-width: 740px }
+h2 { font-size: 1.55rem }
+p { color: #524d48; margin: .6rem 0 1.1rem }
+.lede { font-size: 1.13rem; color: inherit; margin-top: 1rem }
+section, footer { border-top: 1px solid #ccc6bc; padding-top: 1.35rem; margin-top: 1.75rem }
+.row { padding: .25rem 0 }
+.row strong { text-align: right; min-width: 4ch }
+.track { background: #eae5df; flex-grow: 1 }
+.bar { height: .85rem; background: #56504c }
+.peak .bar { background: #812941 }
+.toolbar { flex-wrap: wrap }
+select { padding: .43rem .6rem; font: inherit; background: white; border: 1px solid #aea79e; border-radius: .25rem }
+summary { justify-content: start; padding: .72rem .4rem; cursor: pointer; border-top: 1px solid #ddd7cf }
+summary::before { content: "+"; color: #812941; font-size: 1.2rem }
+details[open] summary::before { content: "−" }
+summary:hover, details[open] { background: #f0ede7 }
+summary strong { flex: 1 }
+summary small { min-width: 5.2rem; color: #5f5a54 }
+summary span { min-width: 9.2rem; text-align: right }
+.internal strong, .internal small { color: #812941 }
+details p { padding: 0 1rem .75rem 2rem; margin: 0; font-size: .94rem }
+footer { font-size: .85rem; color: #5f5a54 }
+@media (max-width: 610px) {
+  summary { display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .55rem }
+  summary::before { grid-row: span 2 }
+  summary strong { grid-column: span 2 }
+  summary span { min-width: 0; font-size: .87rem }
+  header { font-size: .78rem }
+  .label { font-size: .78rem; letter-spacing: normal }
+}

@@ -1,0 +1,9 @@
+# La imagen CPU solo necesita la definición de construcción y las dependencias.
+# Los scripts y datos se montan al ejecutar el contenedor.
+**
+!deployment/
+deployment/**
+!deployment/Containerfile.gnn
+!tfg-gnn/
+tfg-gnn/**
+!tfg-gnn/requirements.txt

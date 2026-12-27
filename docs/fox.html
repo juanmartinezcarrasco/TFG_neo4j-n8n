@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:">
+  <title>Investigación de la VPN · FOX</title>
+  <link rel="stylesheet" href="fox.css">
+  <script defer src="../tfg-gnn/reports_nvl/public/graphs-data.js"></script>
+  <script defer src="fox.js"></script>
+</head>
+<body>
+  <header><span>Juan Martínez Carrasco</span><span>Universidad de Sevilla</span></header>
+  <main>
+    <p class="label">Laboratorio FOX &nbsp; / &nbsp; Neo4j → PyG &nbsp; / &nbsp; Corte temporal 3</p>
+    <h1>¿Hasta dónde llegó la actividad de la VPN?</h1>
+    <p id="aviso" role="status">Abre esta página dentro del repositorio completo con JavaScript habilitado.</p>
+    <div id="caso" hidden>
+      <p class="lede" id="hallazgo"></p>
+      <section>
+        <h2>Los cinco minutos con más anomalías</h2>
+        <p>18 de enero de 2022, hora UTC. Las barras muestran el total de todos los orígenes. Solo se representan los cinco máximos en orden cronológico.</p>
+        <div id="minutos"></div>
+      </section>
+      <section>
+        <div class="toolbar">
+          <h2>Destinos del servidor VPN</h2>
+          <label>Zona <select id="zona">
+            <option value="">Todas las zonas</option>
+            <option value="INTRANET">Red interna</option>
+            <option value="DMZ">DMZ</option>
+          </select></label>
+        </div>
+        <p>Origen 172.17.130.196. Relaciones de todo el periodo de prueba, ordenadas por puntuación máxima. Selecciona un destino para ver el detalle. Una puntuación de 1 alcanza el umbral de anomalía.</p>
+        <div id="destinos"></div>
+        <p id="total" role="status"></p>
+      </section>
+      <section>
+        <h2>Qué comprobar a continuación</h2>
+        <p>El servidor VPN puede concentrar tráfico de varios usuarios. Para saber si las conexiones hacia la intranet y el servidor de ficheros proceden de una misma sesión, un analista contrastaría los registros de acceso remoto con los de ambos destinos. El grafo identifica las comunicaciones que merece la pena revisar.</p>
+      </section>
+      <footer id="fuente"></footer>
+    </div>
+  </main>
+</body>
+</html>

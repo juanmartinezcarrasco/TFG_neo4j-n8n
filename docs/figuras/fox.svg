@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="358" viewBox="0 0 1060 358" role="img" aria-labelledby="tit desc">
+  <title id="tit">FOX. Cinco destinos destacados del servidor VPN</title>
+  <desc id="desc">En el tercer corte temporal de FOX, dos de las cinco rutas con mayor puntuación llegan a la red interna. Hubo 1431 comunicaciones anómalas hacia la intranet y 1413 hacia el servidor de ficheros.</desc>
+  <style>
+    text {font-family: 'Segoe UI', Arial, sans-serif; fill:#292725; font-size:19px}
+    .k {font-size:14px;letter-spacing:1.75px;font-weight:bold;fill:#645F59}
+    .a {fill:#872e43;font-weight:bold}
+    .n {font-weight:bold;text-anchor:end;font-variant-numeric:tabular-nums}
+    .light {fill:#fff}
+    .sub {font-family:Consolas,monospace;font-size:16px;fill:#625d57}
+  </style>
+  <rect x="1" y="1" width="1058" height="356" rx="14" fill="#fbfaf8" stroke="#dedbd6"/>
+  <text x="34" y="38" class="k a">FOX  /  CORTE TEMPORAL 3</text>
+  <text x="382" y="38" class="k">DESTINO</text><text x="679" y="38" class="k">ZONA</text>
+  <text x="1022" y="38" text-anchor="end" class="k">ANOMALÍAS</text>
+  <path d="M34 54 H1026" stroke="#d3cdc5"/>
+  <g fill="none" stroke="#9e9488" stroke-width="2.6">
+    <path d="M231 183 C300 183 275 85 353 85 M231 183 C300 183 286 134 353 134 M231 183 H353"/>
+    <path d="M231 183 C300 183 286 232 353 232 M231 183 C300 183 275 281 353 281" stroke="#922f46" stroke-width="3.3"/>
+  </g>
+  <rect x="34" y="136" width="202" height="94" rx="9" fill="#322f2c"/>
+  <text x="135" y="175" text-anchor="middle" class="light" style="font-size:23px;font-weight:bold">Servidor VPN</text>
+  <text x="135" y="205" text-anchor="middle" class="sub" style="fill:#e2ddd6">172.17.130.196</text>
+  <g fill="#685e51"><circle cx="353" cy="85" r="6"/><circle cx="353" cy="134" r="6"/><circle cx="353" cy="183" r="6"/></g>
+  <g fill="#872e43"><circle cx="353" cy="232" r="7"/><circle cx="353" cy="281" r="7"/></g>
+  <path d="M380 110 H1026 M380 159 H1026 M380 208 H1026 M380 257 H1026" stroke="#e1dcd5"/>
+  <g transform="translate(0 7)">
+    <text x="382" y="85">Servidor web</text><text x="680" y="85">DMZ</text><text x="1022" y="85" class="n">1.421</text>
+    <text x="382" y="134">Recurso en la nube</text><text x="680" y="134">DMZ</text><text x="1022" y="134" class="n">1.413</text>
+    <text x="382" y="183">Cortafuegos</text><text x="680" y="183">DMZ</text><text x="1022" y="183" class="n">1.200</text>
+    <text x="382" y="232" class="a">Servidor de intranet</text><text x="680" y="232" class="a">Red interna</text><text x="1022" y="232" class="a n">1.431</text>
+    <text x="382" y="281" class="a">Servidor de ficheros</text><text x="680" y="281" class="a">Red interna</text><text x="1022" y="281" class="a n">1.413</text>
+  </g>
+  <text x="34" y="331" style="font-size:16px;fill:#5d5751">Comunicaciones anómalas por destino durante todo el periodo de prueba. Muestra estática de Neo4j → PyG.</text>
+</svg>
